@@ -6,10 +6,14 @@ updates:
       - '/.github/actions/*' # composite actions
     schedule:
       interval: 'weekly'
+    cooldown:
+      default-days: 7
   - package-ecosystem: 'npm'
     directory: '/' # root lockfile (npm workspaces)
     schedule:
       interval: 'weekly'
+    cooldown:
+      default-days: 7
     ignore:
       # Majors (eslint, typescript, jest, react, ...) need a manual migration
       - dependency-name: '*'
