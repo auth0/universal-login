@@ -7,13 +7,13 @@ updates:
     schedule:
       interval: 'daily'
     cooldown:
-      default-days: 5
+      default-days: 7
   - package-ecosystem: 'npm'
     directory: '/' # root lockfile (npm workspaces)
     schedule:
       interval: 'daily'
     cooldown:
-      default-days: 5
+      default-days: 7
     ignore:
       # Majors (eslint, typescript, jest, react, ...) need a manual migration
       - dependency-name: '*'
