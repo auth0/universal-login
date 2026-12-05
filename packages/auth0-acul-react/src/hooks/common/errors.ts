@@ -204,10 +204,7 @@ export function useErrors(options: UseErrorOptions = {}): UseErrorsResult {
 
 // ---------------- INTERNAL (SDK-only) ----------------
 const isPromise = (v: unknown): v is Promise<unknown> =>
-  typeof v === 'object' &&
-  v !== null &&
-  'then' in v &&
-  typeof (v as { then: unknown }).then === 'function';
+  typeof v === 'object' && v !== null && 'then' in v && typeof v.then === 'function';
 
 function withError<T>(actionOrPromise: (() => T | Promise<T>) | Promise<T>): T | Promise<T> {
   const handle = (e: unknown) => {
@@ -232,7 +229,7 @@ function withError<T>(actionOrPromise: (() => T | Promise<T>) | Promise<T>): T |
 
   if (typeof actionOrPromise === 'function') {
     try {
-      const result = (actionOrPromise as () => T | Promise<T>)();
+      const result = actionOrPromise();
       return isPromise(result)
         ? result.catch((e) => {
             handle(e);
