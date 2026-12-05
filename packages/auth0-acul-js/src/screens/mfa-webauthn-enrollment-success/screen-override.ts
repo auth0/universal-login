@@ -2,7 +2,6 @@ import { Screen } from '../../models/screen';
 
 import type { ScreenContext } from '../../../interfaces/models/screen';
 import type { ScreenMembersOnMfaWebAuthnEnrollmentSuccess as OverrideOptions } from '../../../interfaces/screens/mfa-webauthn-enrollment-success';
-import type { WebAuthnType } from '../../../interfaces/screens/mfa-webauthn-error'; // Reusing WebAuthnType
 
 /**
  * @class ScreenOverride
@@ -58,7 +57,7 @@ export class ScreenOverride extends Screen implements OverrideOptions {
     // Return the structured data object with validated and typed properties.
     return {
       nickname: rawData.nickname,
-      webAuthnType: rawData.webauthnType as WebAuthnType,
+      webAuthnType: rawData.webauthnType,
     };
   };
 }

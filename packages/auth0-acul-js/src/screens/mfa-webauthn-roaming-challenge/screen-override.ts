@@ -29,7 +29,7 @@ export class ScreenOverride extends Screen implements OverrideOptions {
 
 
   static getPublicKey = (screenContext: ScreenContext): OverrideOptions['publicKey'] => {
-    return getPublicKey(screenContext) as OverrideOptions['publicKey'];
+    return getPublicKey(screenContext);
   };
 
   /**

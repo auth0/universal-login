@@ -91,5 +91,5 @@ import { changeLanguage, type LanguageChangeOptions } from '@auth0/auth0-acul-js
  * ```
  */
 export const useChangeLanguage = (): ((options: LanguageChangeOptions) => Promise<void>) => {
-  return changeLanguage as (options: LanguageChangeOptions) => Promise<void>;
+  return changeLanguage;
 };
