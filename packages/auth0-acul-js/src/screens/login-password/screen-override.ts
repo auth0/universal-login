@@ -16,7 +16,7 @@ export class ScreenOverride extends Screen implements OverrideOptions {
     this.signupLink = getSignupLink(screenContext);
     this.resetPasswordLink = getResetPasswordLink(screenContext);
     this.editIdentifierLink = getEditIdentifierLink(screenContext);
-    this.publicKey = getPublicKey(screenContext) as OverrideOptions['publicKey'];
+    this.publicKey = getPublicKey(screenContext);
     this.data = ScreenOverride.getScreenData(screenContext);
   }
 

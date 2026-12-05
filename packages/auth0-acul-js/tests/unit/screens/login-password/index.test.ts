@@ -1,7 +1,7 @@
 import { Errors, FormActions, ScreenIds } from '../../../../src/constants';
-import LoginPassword from '../../../../src/screens/login-password';
+import LoginPassword, * as loginPasswordEntry from '../../../../src/screens/login-password';
 import { getBrowserCapabilities } from '../../../../src/utils/browser-capabilities';
-import { ConfigurationError } from '../../../../src/utils/errors';
+import { AculError, Auth0Error, ConfigurationError, ValidationError } from '../../../../src/utils/errors';
 import { FormHandler } from '../../../../src/utils/form-handler';
 import { getPasskeyCredentials, registerPasskeyAutofill } from '../../../../src/utils/passkeys';
 import { baseContextData } from '../../../data/test-data';
@@ -299,17 +299,39 @@ describe('LoginPassword', () => {
       await expect(loginPassword.switchToOtp()).rejects.toThrow('Switch failed');
     });
   });
+
+  describe('entry exports', () => {
+    it('should re-export the typed errors so callers can use instanceof with this screen', () => {
+      expect(loginPasswordEntry.AculError).toBe(AculError);
+      expect(loginPasswordEntry.ValidationError).toBe(ValidationError);
+      expect(loginPasswordEntry.ConfigurationError).toBe(ConfigurationError);
+      expect(loginPasswordEntry.Auth0Error).toBe(Auth0Error);
+    });
+  });
+
   describe('passkeyLogin method', () => {
     const publicKey = baseContextData.screen.data?.passkey?.public_key;
+    let warnSpy: jest.SpyInstance;
 
     beforeEach(() => {
       jest.clearAllMocks();
+      (getPasskeyCredentials as jest.Mock).mockReset();
+      (registerPasskeyAutofill as jest.Mock).mockReset();
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
     });
 
-    it('should throw when passkey data is unavailable', async () => {
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    it('should throw ConfigurationError when passkey data is unavailable', async () => {
       loginPassword.screen.publicKey = null;
 
-      await expect(loginPassword.passkeyLogin()).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
+      const result = loginPassword.passkeyLogin();
+
+      await expect(result).rejects.toBeInstanceOf(ConfigurationError);
+      await expect(result).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
+      expect(getPasskeyCredentials).not.toHaveBeenCalled();
       expect(mockFormHandler.submitData).not.toHaveBeenCalled();
     });
 
@@ -328,13 +350,41 @@ describe('LoginPassword', () => {
       });
     });
 
-    it('should resolve without submitting when the user cancels the passkey prompt', async () => {
+    it('should merge the custom payload with the passkey', async () => {
+      (getPasskeyCredentials as jest.Mock).mockResolvedValue({ id: 'mockPasskey' });
+
+      await loginPassword.passkeyLogin({ custom_field: 'custom-value' });
+
+      expect(mockFormHandler.submitData).toHaveBeenCalledWith({
+        custom_field: 'custom-value',
+        passkey: JSON.stringify({ id: 'mockPasskey' }),
+      });
+    });
+
+    it('should abort the pending autofill request before showing the passkey prompt', async () => {
+      const controller = new AbortController();
+      (registerPasskeyAutofill as jest.Mock).mockResolvedValue(controller);
+      await loginPassword.registerPasskeyAutofill('password');
+      (getPasskeyCredentials as jest.Mock).mockImplementation(() => {
+        // Two browser requests can't be pending at once, so autofill must already be aborted here
+        expect(controller.signal.aborted).toBe(true);
+        return Promise.resolve({ id: 'mockPasskey' });
+      });
+
+      await loginPassword.passkeyLogin();
+
+      expect(getPasskeyCredentials).toHaveBeenCalledTimes(1);
+      expect(mockFormHandler.submitData).toHaveBeenCalledTimes(1);
+    });
+
+    it('should resolve without submitting or restarting autofill when the user cancels and autofill was never registered', async () => {
       (getPasskeyCredentials as jest.Mock).mockRejectedValue(
         new DOMException('cancelled', 'NotAllowedError')
       );
 
       await expect(loginPassword.passkeyLogin()).resolves.toBeUndefined();
       expect(mockFormHandler.submitData).not.toHaveBeenCalled();
+      expect(registerPasskeyAutofill).not.toHaveBeenCalled();
     });
 
     it('should restart passkey autofill after a cancelled prompt when autofill is registered', async () => {
@@ -349,6 +399,20 @@ describe('LoginPassword', () => {
       expect(registerPasskeyAutofill).toHaveBeenCalledTimes(2);
     });
 
+    it('should still resolve when restarting autofill fails after a cancelled prompt', async () => {
+      (registerPasskeyAutofill as jest.Mock)
+        .mockResolvedValueOnce(new AbortController())
+        .mockRejectedValueOnce(new Error('restart failed'));
+      await loginPassword.registerPasskeyAutofill('password');
+      (getPasskeyCredentials as jest.Mock).mockRejectedValue(
+        new DOMException('cancelled', 'NotAllowedError')
+      );
+
+      await expect(loginPassword.passkeyLogin()).resolves.toBeUndefined();
+
+      expect(warnSpy).toHaveBeenCalledWith('Conditional UI restart failed', expect.any(Error));
+    });
+
     it('should rethrow unexpected errors', async () => {
       (getPasskeyCredentials as jest.Mock).mockRejectedValue(new Error('Unexpected'));
 
@@ -357,16 +421,27 @@ describe('LoginPassword', () => {
   });
 
   describe('registerPasskeyAutofill method', () => {
+    let warnSpy: jest.SpyInstance;
+
     beforeEach(() => {
       jest.clearAllMocks();
+      (getPasskeyCredentials as jest.Mock).mockReset();
+      (registerPasskeyAutofill as jest.Mock).mockReset();
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
     });
 
-    it('should throw when passkey data is unavailable', async () => {
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    it('should throw ConfigurationError when passkey data is unavailable', async () => {
       loginPassword.screen.publicKey = null;
 
-      await expect(loginPassword.registerPasskeyAutofill()).rejects.toThrow(
-        Errors.PASSKEY_DATA_UNAVAILABLE
-      );
+      const result = loginPassword.registerPasskeyAutofill();
+
+      await expect(result).rejects.toBeInstanceOf(ConfigurationError);
+      await expect(result).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
+      expect(registerPasskeyAutofill).not.toHaveBeenCalled();
     });
 
     it('should register autofill on the password input and submit the resolved credential', async () => {
@@ -396,19 +471,54 @@ describe('LoginPassword', () => {
       });
     });
 
-    it('should throw ConfigurationError when registration is rejected', async () => {
-      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    it('should log instead of throwing when the autofill request or the form submission fails', async () => {
+      (registerPasskeyAutofill as jest.Mock).mockResolvedValue(new AbortController());
+      await loginPassword.registerPasskeyAutofill('password');
+      const { onReject } = (registerPasskeyAutofill as jest.Mock).mock.calls[0][0] as {
+        onReject: (err: unknown) => void;
+      };
+      const error = new Error('fail');
+
+      // onReject runs detached from the caller (timeout, failed submit), so it must never throw
+      expect(() => onReject(error)).not.toThrow();
+      expect(warnSpy).toHaveBeenCalledWith('Passkey autocomplete registration failed', error);
+    });
+
+    it('should resolve without registering when Conditional UI is not supported', async () => {
+      // The util reports an unsupported browser through onReject and resolves without a controller
       (registerPasskeyAutofill as jest.Mock).mockImplementationOnce(
         ({ onReject }: { onReject: (err: unknown) => void }) => {
-          onReject(new Error('fail'));
-          return Promise.resolve(new AbortController());
+          onReject(new Error('Conditional mediation not supported by this browser.'));
+          return Promise.resolve(undefined);
         }
       );
 
-      await expect(loginPassword.registerPasskeyAutofill('password')).rejects.toThrow(
-        ConfigurationError
+      await expect(loginPassword.registerPasskeyAutofill('password')).resolves.toBeUndefined();
+      expect(warnSpy).toHaveBeenCalledWith(
+        'Passkey autocomplete registration failed',
+        expect.any(Error)
       );
-      warnSpy.mockRestore();
+
+      // Nothing was registered, so a cancelled passkey prompt must not try to restart autofill
+      (getPasskeyCredentials as jest.Mock).mockRejectedValue(
+        new DOMException('cancelled', 'NotAllowedError')
+      );
+      await loginPassword.passkeyLogin();
+      expect(registerPasskeyAutofill).toHaveBeenCalledTimes(1);
+    });
+
+    it('should abort the previous request when registering again', async () => {
+      const first = new AbortController();
+      const second = new AbortController();
+      (registerPasskeyAutofill as jest.Mock)
+        .mockResolvedValueOnce(first)
+        .mockResolvedValueOnce(second);
+
+      await loginPassword.registerPasskeyAutofill('password');
+      await loginPassword.registerPasskeyAutofill('password');
+
+      expect(first.signal.aborted).toBe(true);
+      expect(second.signal.aborted).toBe(false);
     });
   });
 });
