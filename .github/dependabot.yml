@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: 'github-actions'
+    directories:
+      - '/'
+      - '/.github/actions/*' # composite actions
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 7
+  - package-ecosystem: 'npm'
+    directory: '/' # root lockfile (npm workspaces)
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 7
+    ignore:
+      # Majors (eslint, typescript, jest, react, ...) need a manual migration
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+      # React's exact pin on core is owned by the release flow, not Dependabot
+      - dependency-name: '@auth0/auth0-acul-js'
