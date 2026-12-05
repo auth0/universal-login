@@ -275,11 +275,32 @@ describe('registerPasskeyAutofill', () => {
   let onResolve: jest.Mock;
   let onReject: jest.Mock;
 
+  // Mimics a real PublicKeyCredential: the fields are accessors on the prototype, so the instance
+  // has no own enumerable properties and JSON.stringify() gives "{}" (no toJSON()).
+  const buildAssertionCredential = (): PublicKeyCredential => {
+    const proto = {
+      get id() { return 'mock-credential'; },
+      get rawId() { return new Uint8Array([1, 2, 3]).buffer; },
+      get type() { return 'public-key'; },
+      get authenticatorAttachment() { return 'platform'; },
+      get response() {
+        return {
+          clientDataJSON: new Uint8Array([4, 5, 6]).buffer,
+          authenticatorData: new Uint8Array([7, 8, 9]).buffer,
+          signature: new Uint8Array([10, 11, 12]).buffer,
+          userHandle: new Uint8Array([13, 14, 15]).buffer,
+        };
+      },
+    };
+    return Object.create(proto) as PublicKeyCredential;
+  };
+  const flushPromises = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
   beforeEach(() => {
     jest.restoreAllMocks();
     jest.resetAllMocks();
   
-    mockGet = jest.fn().mockResolvedValue({ id: 'mock-credential' }); // default safe mock
+    mockGet = jest.fn().mockResolvedValue(buildAssertionCredential()); // default safe mock
   
     Object.defineProperty(navigator, 'credentials', {
       configurable: true,
@@ -397,9 +418,10 @@ describe('registerPasskeyAutofill', () => {
     warnSpy.mockRestore();
   });
 
-  it('should call onResolve when credentials.get resolves successfully', async () => {
-    const mockCredential = { id: 'mock-credential' };
-    mockGet.mockResolvedValue(mockCredential);
+  it('should call onResolve with the same payload the modal flow sends', async () => {
+    (isWebAuthPlatformAvailable as jest.Mock).mockResolvedValue(true);
+    (uint8ArrayToBase64Url as jest.Mock).mockImplementation(() => 'b64');
+    mockGet.mockResolvedValue(buildAssertionCredential());
 
     const controller = await registerPasskeyAutofill({
       publicKey: { challenge: 'mock-challenge' },
@@ -407,13 +429,68 @@ describe('registerPasskeyAutofill', () => {
       onReject,
     });
 
-    // Simulate async resolution
-    await Promise.resolve();
+    await flushPromises();
 
-    expect(onResolve).toHaveBeenCalledWith(mockCredential);
+    expect(onResolve).toHaveBeenCalledWith({
+      id: 'mock-credential',
+      rawId: 'b64',
+      type: 'public-key',
+      authenticatorAttachment: 'platform',
+      response: {
+        clientDataJSON: 'b64',
+        authenticatorData: 'b64',
+        signature: 'b64',
+        userHandle: 'b64',
+      },
+      isUserVerifyingPlatformAuthenticatorAvailable: true,
+    });
     expect(onReject).not.toHaveBeenCalled();
     expect(controller).toHaveProperty('abort');
     expect(controller).toHaveProperty('signal');
+  });
+
+  it('should not hand the raw credential to onResolve, which serializes to {} without toJSON()', async () => {
+    (isWebAuthPlatformAvailable as jest.Mock).mockResolvedValue(false);
+    (uint8ArrayToBase64Url as jest.Mock).mockImplementation(() => 'b64');
+    const credential = buildAssertionCredential();
+    expect(JSON.stringify(credential)).toBe('{}'); // what the autofill flow used to submit
+    mockGet.mockResolvedValue(credential);
+
+    await registerPasskeyAutofill({
+      publicKey: { challenge: 'mock-challenge' },
+      onResolve,
+      onReject,
+    });
+    await flushPromises();
+
+    const submitted = JSON.parse(JSON.stringify(onResolve.mock.calls[0][0]));
+    expect(submitted).toMatchObject({
+      id: 'mock-credential',
+      type: 'public-key',
+      isUserVerifyingPlatformAuthenticatorAvailable: false,
+    });
+    expect(Object.keys(submitted.response)).toEqual([
+      'clientDataJSON',
+      'authenticatorData',
+      'signature',
+      'userHandle',
+    ]);
+  });
+
+  it('should call onReject, not onResolve, when the credential is not an assertion response', async () => {
+    mockGet.mockResolvedValue({ id: 'mock-credential', response: {} });
+
+    await registerPasskeyAutofill({
+      publicKey: { challenge: 'mock-challenge' },
+      onResolve,
+      onReject,
+    });
+    await flushPromises();
+
+    expect(onResolve).not.toHaveBeenCalled();
+    expect(onReject).toHaveBeenCalledWith(
+      expect.objectContaining({ message: Errors.PASSKEY_EXPECTED_ASSERTION_RESPONSE })
+    );
   });
 
   it('should call onReject when credentials.get throws an error', async () => {
