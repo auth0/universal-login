@@ -65,6 +65,36 @@ function isAuthenticatorAssertionResponse(
   );
 }
 
+/**
+ * Converts the credential returned by `navigator.credentials.get()` into the JSON payload the
+ * server expects. Shared by the modal flow (`getPasskeyCredentials`) and the Conditional UI flow
+ * (`registerPasskeyAutofill`), so both submit the same shape. The raw `PublicKeyCredential`
+ * serializes to `{}` in browsers without `toJSON()`, and never carries
+ * `isUserVerifyingPlatformAuthenticatorAvailable`.
+ */
+function toPasskeyCredentialResponse(
+  credential: PublicKeyCredential,
+  hasWebAuthPlatform: boolean
+): PasskeyCredentialResponse {
+  if (!isAuthenticatorAssertionResponse(credential.response))
+    throw new Error(Errors.PASSKEY_EXPECTED_ASSERTION_RESPONSE);
+
+  const response = credential.response;
+  return {
+    id: credential.id,
+    rawId: safeBase64Url(credential.rawId ?? null),
+    type: credential.type,
+    authenticatorAttachment: credential.authenticatorAttachment,
+    response: {
+      clientDataJSON: safeBase64Url(response.clientDataJSON ?? null),
+      authenticatorData: safeBase64Url(response.authenticatorData ?? null),
+      signature: safeBase64Url(response.signature ?? null),
+      userHandle: safeBase64Url(response.userHandle ?? null),
+    },
+    isUserVerifyingPlatformAuthenticatorAvailable: hasWebAuthPlatform,
+  };
+}
+
 export async function getPasskeyCredentials(
   publicKey: PasskeyRead["public_key"]
 ): Promise<PasskeyCredentialResponse> {
@@ -89,23 +119,7 @@ export async function getPasskeyCredentials(
   })) as PublicKeyCredential | null;
 
   if (!credential) throw new Error(Errors.PASSKEY_CREDENTIALS_UNAVAILABLE);
-  if (!isAuthenticatorAssertionResponse(credential.response))
-    throw new Error(Errors.PASSKEY_EXPECTED_ASSERTION_RESPONSE);
-
-  const response = credential.response;
-  return {
-    id: credential.id,
-    rawId: safeBase64Url(credential.rawId ?? null),
-    type: credential.type,
-    authenticatorAttachment: credential.authenticatorAttachment,
-    response: {
-      clientDataJSON: safeBase64Url(response.clientDataJSON ?? null),
-      authenticatorData: safeBase64Url(response.authenticatorData ?? null),
-      signature: safeBase64Url(response.signature ?? null),
-      userHandle: safeBase64Url(response.userHandle ?? null),
-    },
-    isUserVerifyingPlatformAuthenticatorAvailable: hasWebAuthPlatform,
-  };
+  return toPasskeyCredentialResponse(credential, hasWebAuthPlatform);
 }
 
 export async function createPasskeyCredentials(
@@ -143,12 +157,14 @@ export async function createPasskeyCredentials(
 export async function registerPasskeyAutofill({
   publicKey,
   inputId,
+  autocomplete = 'username webauthn',
   onResolve,
   onReject,
 }: {
   publicKey: PasskeyRead['public_key'];
   inputId?: string;
-  onResolve: (credential: Credential) => void | Promise<void>;
+  autocomplete?: string;
+  onResolve: (credential: PasskeyCredentialResponse) => void | Promise<void>;
   onReject?: (error: unknown) => void;
 }): Promise<AbortController | void> {
   if (!publicKey?.challenge) throw new Error(Errors.PASSKEY_PUBLIC_KEY_UNAVAILABLE);
@@ -175,7 +191,7 @@ export async function registerPasskeyAutofill({
     const el = document.getElementById(inputId);
     if (el && el.tagName?.toUpperCase() === 'INPUT') {
       const input = el as HTMLInputElement;
-      input.setAttribute('autocomplete', 'username webauthn');
+      input.setAttribute('autocomplete', autocomplete);
     } else {
       console.warn(`[Auth0 ACUL] No valid <input> found with id="${inputId}". Passkey autocomplete may not work.`);
     }
@@ -197,7 +213,13 @@ export async function registerPasskeyAutofill({
 
   // Keep the promise open to allow the user to interact with the UI.
   navigator.credentials.get(request)
-    .then((credential) => credential && onResolve(credential))
+    .then(async (credential) => {
+      if (!credential) return;
+      // Same payload as the modal flow, see toPasskeyCredentialResponse.
+      await onResolve(
+        toPasskeyCredentialResponse(credential as PublicKeyCredential, await isWebAuthPlatformAvailable())
+      );
+    })
     .catch((err: unknown) => {
       if (err instanceof DOMException && err.name === 'AbortError') {
         // Aborted, no action needed
