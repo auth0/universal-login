@@ -15,7 +15,7 @@ export class ScreenOverride extends Screen implements OverrideOptions {
     super(screenContext);
     this.signupLink = getSignupLink(screenContext);
     this.resetPasswordLink = getResetPasswordLink(screenContext);
-    this.publicKey = getPublicKey(screenContext) as OverrideOptions['publicKey'];
+    this.publicKey = getPublicKey(screenContext);
     this.googleOneTapConfig = getGoogleOneTapConfig(screenContext);
     this.data = ScreenOverride.getScreenData(screenContext);
   }

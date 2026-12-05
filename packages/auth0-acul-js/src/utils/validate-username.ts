@@ -10,11 +10,6 @@ import type {
   UsernameValidationResult,
 } from '../../interfaces/utils/validate-username';
 
-type AllowedFormats = {
-  usernameInEmailFormat?: boolean;
-  usernameInPhoneFormat?: boolean;
-};
-
 const field = Fields.USERNAME;
 
 /**
@@ -51,7 +46,7 @@ export function validateUsername(
   const {
     minLength,
     maxLength,
-    allowedFormats: userAllowedFormats = {} as AllowedFormats,
+    allowedFormats: userAllowedFormats = {},
   } = policy;
 
   const allowedFormats = {

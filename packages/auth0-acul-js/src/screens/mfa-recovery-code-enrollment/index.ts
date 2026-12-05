@@ -61,7 +61,7 @@ export default class MfaRecoveryCodeEnrollment extends BaseContext implements Mf
 
     const options: Omit<MfaRecoveryCodeEnrollmentContinueOptions, 'isCodeCopied'> = {
       ...rest,
-      ...(isCodeCopied === true ? { saved: 'on' as unknown as boolean } : {}),
+      ...(isCodeCopied === true ? { saved: 'on' } : {}),
     };
 
     await new FormHandler(formOptions).submitData<Omit<MfaRecoveryCodeEnrollmentContinueOptions, 'isCodeCopied'> & { saved?: 'string' }>(options);

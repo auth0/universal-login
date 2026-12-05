@@ -1,7 +1,7 @@
 import { Screen } from '../../models/screen';
 
 import type { ScreenContext } from '../../../interfaces/models/screen';
-import type { ScreenMembersOnMfaWebAuthnError as OverrideOptions, WebAuthnType } from '../../../interfaces/screens/mfa-webauthn-error';
+import type { ScreenMembersOnMfaWebAuthnError as OverrideOptions } from '../../../interfaces/screens/mfa-webauthn-error';
 
 /**
  * @class ScreenOverride
@@ -49,7 +49,7 @@ export class ScreenOverride extends Screen implements OverrideOptions {
     }
     return {
       errorType: data.errorType,
-      webAuthnType: data.webauthnType as WebAuthnType,
+      webAuthnType: data.webauthnType,
     };
   };
 }

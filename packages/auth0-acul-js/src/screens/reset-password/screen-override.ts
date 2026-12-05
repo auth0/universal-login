@@ -12,6 +12,6 @@ export class ScreenOverride extends Screen implements OverrideOptions {
     if (!data) return null;
     return {
       ...data,
-    } as OverrideOptions['data'];
+    };
   };
 }
