@@ -45,7 +45,7 @@ export class ScreenOverride extends Screen implements OverrideOptions {
    * @returns {PasskeyRead['public_key'] | null} The `public_key` object or `null` if not found or invalid.
    */
   static getPublicKey = (screenContext: ScreenContext): OverrideOptions['publicKey'] => {
-    return getPublicKey(screenContext) as OverrideOptions['publicKey'];
+    return getPublicKey(screenContext);
   };
 
   /**

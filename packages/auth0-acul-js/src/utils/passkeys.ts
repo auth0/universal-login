@@ -112,7 +112,7 @@ export async function getPasskeyCredentials(
       ? publicKey.allowCredentials.map((c) => ({
           id: base64UrlToUint8Array(c.id),
           type: "public-key" as const,
-          transports: c.transports?.map(t => t as AuthenticatorTransport),
+          transports: c.transports,
         }))
       : undefined
     },

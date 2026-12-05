@@ -1,7 +1,7 @@
 import { Screen } from '../../models/screen';
 import { getPublicKey, getShowRememberDevice } from '../../shared/screen';
 
-import type { PasskeyRead, ScreenContext } from '../../../interfaces/models/screen';
+import type { ScreenContext } from '../../../interfaces/models/screen';
 import type { ScreenMembersOnResetPasswordMfaWebAuthnPlatformChallenge as OverrideOptions } from '../../../interfaces/screens/reset-password-mfa-webauthn-platform-challenge';
 
 /**
@@ -52,7 +52,7 @@ export class ScreenOverride extends Screen implements OverrideOptions {
    * @returns {PasskeyRead['public_key'] | null} The `public_key` object or `null` if not found or invalid.
    */
   static getPublicKeyChallenge = (screenContext: ScreenContext): OverrideOptions['publicKey'] => {
-    return getPublicKey(screenContext) as PasskeyRead['public_key'] | null;
+    return getPublicKey(screenContext);
   };
 
   /**
