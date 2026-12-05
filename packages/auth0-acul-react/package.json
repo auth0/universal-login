@@ -1,6 +1,6 @@
 {
   "name": "@auth0/auth0-acul-react",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "main": "dist/index.js",
   "type": "module",
   "types": "dist/index.d.ts",
@@ -45,12 +45,12 @@
     "@rollup/plugin-replace": "^6.0.2",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^14.0.0",
-    "@types/react": "^18.3.24",
+    "@types/react": "^18.3.32",
     "eslint-plugin-react": "^7.37.5",
     "ts-node": "^10.9.2"
   },
   "dependencies": {
-    "@auth0/auth0-acul-js": "1.11.0"
+    "@auth0/auth0-acul-js": "1.12.0"
   },
   "files": [
     "dist",
