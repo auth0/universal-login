@@ -129,6 +129,8 @@ export default class LoginId extends BaseContext implements LoginIdMembers {
   }
 
   /**
+   * @throws {ConfigurationError} If the screen has no passkey challenge (`screen.publicKey` is `null`).
+   *
    * @example
    * import LoginId from "@auth0/auth0-acul-js/login-id";
    * const loginIdManager = new LoginId();
@@ -141,7 +143,7 @@ export default class LoginId extends BaseContext implements LoginIdMembers {
     this.#passkeyController = undefined;
 
     const publicKey = this.screen.publicKey;
-    if (!publicKey) throw new Error(Errors.PASSKEY_DATA_UNAVAILABLE);
+    if (!publicKey) throw new ConfigurationError(Errors.PASSKEY_DATA_UNAVAILABLE);
 
     try {
       const passkey = await getPasskeyCredentials(publicKey);
@@ -304,6 +306,8 @@ export default class LoginId extends BaseContext implements LoginIdMembers {
    * @param inputId - Optional ID of the username `<input>` element (without `#`). Example: `"username"`.
    * If omitted, the developer must manually ensure the correct `autocomplete` attributes.
    *
+   * @throws {ConfigurationError} If the screen has no passkey challenge (`screen.publicKey` is `null`).
+   *
    * @example
    * ```ts
    * import LoginId from '@auth0/auth0-acul-js/login-id';
@@ -330,7 +334,7 @@ export default class LoginId extends BaseContext implements LoginIdMembers {
    */
   async registerPasskeyAutofill(inputId?: string): Promise<void> {
     const publicKey = this.screen.publicKey;
-    if (!publicKey) throw new Error(Errors.PASSKEY_DATA_UNAVAILABLE);
+    if (!publicKey) throw new ConfigurationError(Errors.PASSKEY_DATA_UNAVAILABLE);
 
     this.#passkeyController = await registerPasskeyAutofill({
       publicKey,

@@ -139,10 +139,15 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
   }
 
   /**
+   * Signs the user in with a passkey instead of their password.
+   *
    * @remarks
-   * Signs the user in with a passkey instead of their password. The passkey challenge is only
-   * present when the server offers passkeys on this screen, so check `screen.publicKey` before
-   * rendering a passkey button.
+   * The passkey challenge is only present when the server offers passkeys on this screen, so
+   * check `screen.publicKey` before rendering a passkey button, and call this method from that
+   * button's click handler. It resolves without submitting anything when the user cancels the
+   * browser prompt.
+   *
+   * @throws {ConfigurationError} If the screen has no passkey challenge (`screen.publicKey` is `null`).
    *
    * @example
    * import LoginPassword from "@auth0/auth0-acul-js/login-password";
@@ -158,7 +163,7 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
     this.#passkeyController = undefined;
 
     const publicKey = this.screen.publicKey;
-    if (!publicKey) throw new Error(Errors.PASSKEY_DATA_UNAVAILABLE);
+    if (!publicKey) throw new ConfigurationError(Errors.PASSKEY_DATA_UNAVAILABLE);
 
     try {
       const passkey = await getPasskeyCredentials(publicKey);
@@ -192,7 +197,8 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
    * passkeys appear in the password input's autocomplete dropdown.
    *
    * Call this **once** when the screen is initialized, and only when `screen.publicKey` is
-   * present and `transaction.showPasskeyAutofill` is `true`.
+   * present and `transaction.showPasskeyAutofill` is `true`. Calling it again replaces the
+   * pending request.
    *
    * If an `inputId` is provided, the SDK overwrites that input's `autocomplete` attribute with
    * `"current-password webauthn"`. Otherwise, set it yourself:
@@ -201,9 +207,14 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
    * <input id="password" type="password" autocomplete="current-password webauthn" />
    * ```
    *
-   * If Conditional Mediation is not supported by the browser, the SDK will safely no-op.
+   * Autofill only enhances the screen, so its failures never reject. If Conditional Mediation is
+   * not supported by the browser, this logs a warning and resolves without registering anything.
+   * Later failures of the browser request (for example a timeout) or of the form submission are
+   * logged the same way, and the password field and the passkey button keep working.
    *
    * @param inputId - Optional ID of the password `<input>` element (without `#`).
+   *
+   * @throws {ConfigurationError} If the screen has no passkey challenge (`screen.publicKey` is `null`).
    *
    * @example
    * ```ts
@@ -221,9 +232,13 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
    */
   async registerPasskeyAutofill(inputId?: string): Promise<void> {
     const publicKey = this.screen.publicKey;
-    if (!publicKey) throw new Error(Errors.PASSKEY_DATA_UNAVAILABLE);
+    if (!publicKey) throw new ConfigurationError(Errors.PASSKEY_DATA_UNAVAILABLE);
 
-    this.#passkeyController = await registerPasskeyAutofill({
+    // A new registration replaces the pending request instead of leaving two of them open.
+    this.#passkeyController?.abort();
+    this.#passkeyController = undefined;
+
+    const controller = (await registerPasskeyAutofill({
       publicKey,
       inputId,
       autocomplete: 'current-password webauthn',
@@ -236,13 +251,19 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
           passkey: JSON.stringify(cred),
         });
       },
+      // Called for an unsupported browser, a failed browser request or a failed submission.
+      // None of them can be handled by the caller, so log and keep the screen usable. Throwing
+      // here would surface as an unhandled rejection, because nothing awaits this callback.
       onReject: (err) => {
         console.warn('Passkey autocomplete registration failed', err);
-        throw new ConfigurationError(Errors.PASSKEY_AUTOCOMPLETE_REGISTRATION_FAILED);
       },
-    }) ?? undefined;
+    })) ?? undefined;
 
-    this.#isConditionalUIRegistered = true;
+    // No controller means Conditional UI isn't supported and nothing was registered.
+    if (controller) {
+      this.#passkeyController = controller;
+      this.#isConditionalUIRegistered = true;
+    }
   }
 }
 
@@ -256,3 +277,4 @@ export {
 };
 export * from '../../../interfaces/export/common';
 export * from '../../../interfaces/export/base-properties';
+export * from '../../utils/errors';

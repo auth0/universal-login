@@ -49,10 +49,14 @@ const isConditionalUIAvailable =
 const showPasskeyButton =
   Boolean(screen.publicKey) && (transaction.alwaysShowPasskeyButton || !isConditionalUIAvailable);
 
-if (showPasskeyButton) {
-  // Call from the click handler of a "Continue with a passkey" button
+// <button id="passkey-button" type="button">Continue with a passkey</button>
+const passkeyButton = document.getElementById("passkey-button") as HTMLButtonElement;
+passkeyButton.hidden = !showPasskeyButton;
+
+// Start the passkey prompt from the click, not on page load
+passkeyButton.addEventListener("click", () => {
   loginPasswordManager.passkeyLogin();
-}
+});
 
 ```
 

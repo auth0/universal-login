@@ -455,7 +455,7 @@ return (
 );
 ```
 
-On `login-password`, the same hook attaches to the password field and uses `current-password webauthn`. The passkey challenge is only present when the server offers passkeys on that screen, so check `screen.publicKey` first.
+On `login-password`, the same hook attaches to the password field and uses `current-password webauthn`. The passkey challenge is only present when the server offers passkeys on that screen. The hook does nothing when `screen.publicKey` is `null` or `transaction.showPasskeyAutofill` is `false`, so you don't need to check them in React. With the JavaScript SDK, check both before calling `registerPasskeyAutofill`.
 
 **JavaScript SDK:**
 ```javascript
@@ -504,7 +504,9 @@ const transaction = useTransaction();
 const [isConditionalUIAvailable, setIsConditionalUIAvailable] = useState(true);
 
 useEffect(() => {
-  window.PublicKeyCredential?.isConditionalMediationAvailable?.()
+  // Resolve to `false` when the browser has no `isConditionalMediationAvailable`, so the
+  // fallback button shows there. Chaining `.then` onto an optional call would never run.
+  Promise.resolve(window.PublicKeyCredential?.isConditionalMediationAvailable?.() ?? false)
     .then(setIsConditionalUIAvailable)
     .catch(() => setIsConditionalUIAvailable(false));
 }, []);
