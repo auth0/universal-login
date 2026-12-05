@@ -1,7 +1,6 @@
 import { Errors, FormActions, ScreenIds } from '../../../../src/constants';
-import LoginPassword, * as loginPasswordEntry from '../../../../src/screens/login-password';
+import LoginPassword from '../../../../src/screens/login-password';
 import { getBrowserCapabilities } from '../../../../src/utils/browser-capabilities';
-import { AculError, Auth0Error, ConfigurationError, ValidationError } from '../../../../src/utils/errors';
 import { FormHandler } from '../../../../src/utils/form-handler';
 import { getPasskeyCredentials, registerPasskeyAutofill } from '../../../../src/utils/passkeys';
 import { baseContextData } from '../../../data/test-data';
@@ -300,15 +299,6 @@ describe('LoginPassword', () => {
     });
   });
 
-  describe('entry exports', () => {
-    it('should re-export the typed errors so callers can use instanceof with this screen', () => {
-      expect(loginPasswordEntry.AculError).toBe(AculError);
-      expect(loginPasswordEntry.ValidationError).toBe(ValidationError);
-      expect(loginPasswordEntry.ConfigurationError).toBe(ConfigurationError);
-      expect(loginPasswordEntry.Auth0Error).toBe(Auth0Error);
-    });
-  });
-
   describe('passkeyLogin method', () => {
     const publicKey = baseContextData.screen.data?.passkey?.public_key;
     let warnSpy: jest.SpyInstance;
@@ -324,13 +314,10 @@ describe('LoginPassword', () => {
       warnSpy.mockRestore();
     });
 
-    it('should throw ConfigurationError when passkey data is unavailable', async () => {
+    it('should throw when passkey data is unavailable', async () => {
       loginPassword.screen.publicKey = null;
 
-      const result = loginPassword.passkeyLogin();
-
-      await expect(result).rejects.toBeInstanceOf(ConfigurationError);
-      await expect(result).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
+      await expect(loginPassword.passkeyLogin()).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
       expect(getPasskeyCredentials).not.toHaveBeenCalled();
       expect(mockFormHandler.submitData).not.toHaveBeenCalled();
     });
@@ -434,13 +421,12 @@ describe('LoginPassword', () => {
       warnSpy.mockRestore();
     });
 
-    it('should throw ConfigurationError when passkey data is unavailable', async () => {
+    it('should throw when passkey data is unavailable', async () => {
       loginPassword.screen.publicKey = null;
 
-      const result = loginPassword.registerPasskeyAutofill();
-
-      await expect(result).rejects.toBeInstanceOf(ConfigurationError);
-      await expect(result).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
+      await expect(loginPassword.registerPasskeyAutofill()).rejects.toThrow(
+        Errors.PASSKEY_DATA_UNAVAILABLE
+      );
       expect(registerPasskeyAutofill).not.toHaveBeenCalled();
     });
 

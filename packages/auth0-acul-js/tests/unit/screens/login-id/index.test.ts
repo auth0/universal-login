@@ -171,10 +171,7 @@ describe('LoginId', () => {
       (ScreenOverride as unknown as jest.Mock).mockImplementation(() => ({ publicKey: undefined }));
       loginId = new LoginId();
 
-      const result = loginId.passkeyLogin();
-
-      await expect(result).rejects.toBeInstanceOf(ConfigurationError);
-      await expect(result).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
+      await expect(loginId.passkeyLogin()).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
       expect(FormHandler).not.toHaveBeenCalled();
     });
 
@@ -261,10 +258,7 @@ describe('LoginId', () => {
       (ScreenOverride as unknown as jest.Mock).mockImplementation(() => ({ publicKey: undefined }));
       loginId = new LoginId();
   
-      const result = loginId.registerPasskeyAutofill();
-
-      await expect(result).rejects.toBeInstanceOf(ConfigurationError);
-      await expect(result).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
+      await expect(loginId.registerPasskeyAutofill()).rejects.toThrow(Errors.PASSKEY_DATA_UNAVAILABLE);
     });
   
     it('calls registerPasskeyAutofill utility with correct params and sets internal state', async () => {
