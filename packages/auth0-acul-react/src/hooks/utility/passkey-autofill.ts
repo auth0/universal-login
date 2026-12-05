@@ -46,6 +46,9 @@ export interface UsePasskeyAutofillResult {
  *   allowing passkeys stored on the user’s device to appear directly in
  *   the username field’s autocomplete dropdown.
  * - It **fails silently** on unsupported browsers and **never blocks** user input.
+ * - It does nothing when the server sent no passkey challenge (`screen.publicKey` is `null`),
+ *   which is common on `login-password`. On that screen it also does nothing when
+ *   `transaction.showPasskeyAutofill` is `false` (a connection set to show the passkey button only).
  * - The registration is performed once per page lifecycle.
  *
  * ---
@@ -132,16 +135,27 @@ export function usePasskeyAutofill(): UsePasskeyAutofillResult {
         return;
       }
 
+      // The server only sends a passkey challenge when the feature is on for the tenant, so
+      // `publicKey` is often null. There is nothing to register then, and registering would reject.
+      if (!instance.screen?.publicKey) return;
+
+      const isLoginPassword = instance.screen.name === 'login-password';
+
+      // A connection can be set to show the passkey button only. The server then sends
+      // `showPasskeyAutofill: false` and the screen must not start autofill.
+      if (isLoginPassword && !instance.transaction?.showPasskeyAutofill) return;
+
       const el = inputRef.current;
       const inputId = el?.id;
 
-      // Fire-and-forget registration (fails silently)
-      void instance.registerPasskeyAutofill(inputId);
+      // Fire-and-forget registration. Failures are logged, never left as unhandled rejections.
+      Promise.resolve(instance.registerPasskeyAutofill(inputId)).catch((err: unknown) => {
+        console.warn('Passkey autofill registration failed:', err);
+      });
 
       // Optionally correct the autocomplete attribute if the ref was used
       if (el) {
-        const requiredTokens =
-          instance.screen?.name === 'login-password' ? PASSWORD_TOKENS : USERNAME_TOKENS;
+        const requiredTokens = isLoginPassword ? PASSWORD_TOKENS : USERNAME_TOKENS;
         const current = (el.getAttribute('autocomplete') ?? '').trim().toLowerCase();
         if (current !== requiredTokens) {
           el.setAttribute('autocomplete', requiredTokens);
