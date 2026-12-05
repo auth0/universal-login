@@ -1,7 +1,6 @@
 import { ScreenIds, FormActions, Errors } from '../../constants';
 import { BaseContext } from '../../models/base-context';
 import { getBrowserCapabilities } from '../../utils/browser-capabilities';
-import { ConfigurationError } from '../../utils/errors';
 import { FormHandler } from '../../utils/form-handler';
 import { getPasskeyCredentials, registerPasskeyAutofill } from '../../utils/passkeys';
 
@@ -147,7 +146,7 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
    * button's click handler. It resolves without submitting anything when the user cancels the
    * browser prompt.
    *
-   * @throws {ConfigurationError} If the screen has no passkey challenge (`screen.publicKey` is `null`).
+   * @throws {Error} If the screen has no passkey challenge (`screen.publicKey` is `null`).
    *
    * @example
    * import LoginPassword from "@auth0/auth0-acul-js/login-password";
@@ -163,7 +162,7 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
     this.#passkeyController = undefined;
 
     const publicKey = this.screen.publicKey;
-    if (!publicKey) throw new ConfigurationError(Errors.PASSKEY_DATA_UNAVAILABLE);
+    if (!publicKey) throw new Error(Errors.PASSKEY_DATA_UNAVAILABLE);
 
     try {
       const passkey = await getPasskeyCredentials(publicKey);
@@ -214,7 +213,7 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
    *
    * @param inputId - Optional ID of the password `<input>` element (without `#`).
    *
-   * @throws {ConfigurationError} If the screen has no passkey challenge (`screen.publicKey` is `null`).
+   * @throws {Error} If the screen has no passkey challenge (`screen.publicKey` is `null`).
    *
    * @example
    * ```ts
@@ -232,7 +231,7 @@ export default class LoginPassword extends BaseContext implements LoginPasswordM
    */
   async registerPasskeyAutofill(inputId?: string): Promise<void> {
     const publicKey = this.screen.publicKey;
-    if (!publicKey) throw new ConfigurationError(Errors.PASSKEY_DATA_UNAVAILABLE);
+    if (!publicKey) throw new Error(Errors.PASSKEY_DATA_UNAVAILABLE);
 
     // A new registration replaces the pending request instead of leaving two of them open.
     this.#passkeyController?.abort();
@@ -277,4 +276,3 @@ export {
 };
 export * from '../../../interfaces/export/common';
 export * from '../../../interfaces/export/base-properties';
-export * from '../../utils/errors';
