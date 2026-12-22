@@ -137,7 +137,6 @@ export function validatePassword(
   password: string,
   policy?: PasswordPolicy | null
 ): PasswordValidationResult {
-  console.log("password-policy", policy)
   // If password policy is none or missing, only require a non-empty password.
   if (!policy || policy.policy === "none") {
     const results: PasswordComplexityRule[] = password.length

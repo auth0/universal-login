@@ -1,0 +1,43 @@
+import MfaPasskeyNotAvailableError from '@auth0/auth0-acul-js/mfa-passkey-not-available-error';
+import { useMemo } from 'react';
+
+import { ContextHooks } from '../hooks';
+import { errorManager } from '../hooks';
+import { registerScreen } from '../state/instance-store';
+
+import type {
+  MfaPasskeyNotAvailableErrorMembers,
+  TryAnotherMethodOptions,
+} from '@auth0/auth0-acul-js/mfa-passkey-not-available-error';
+
+// Register the singleton instance of MfaPasskeyNotAvailableError
+const instance = registerScreen<MfaPasskeyNotAvailableErrorMembers>(MfaPasskeyNotAvailableError)!;
+
+// Error wrapper
+const { withError } = errorManager;
+
+// Context hooks
+const factory = new ContextHooks<MfaPasskeyNotAvailableErrorMembers>(instance);
+export const {
+  useUser,
+  useTenant,
+  useBranding,
+  useClient,
+  useOrganization,
+  usePrompt,
+  useScreen,
+  useTransaction,
+  useUntrustedData,
+  useExperiment,
+} = factory;
+
+// Submit functions
+export const tryAnotherMethod = (options?: TryAnotherMethodOptions) =>
+  withError(instance.tryAnotherMethod(options));
+
+// Common hooks
+export { useCurrentScreen, useErrors, useAuth0Themes, useChangeLanguage } from '../hooks';
+
+// Main instance hook. Returns singleton instance of MfaPasskeyNotAvailableError
+export const useMfaPasskeyNotAvailableError = (): MfaPasskeyNotAvailableErrorMembers =>
+  useMemo(() => instance, []);

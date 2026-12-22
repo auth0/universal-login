@@ -19,6 +19,7 @@ enum FactorTypeEnum {
   RECOVERY_CODE = 'recovery-code',
   WEBAUTHN_ROAMING = 'webauthn-roaming',
   WEBAUTHN_PLATFORM = 'webauthn-platform',
+  PASSKEY = 'passkey',
   DUO = 'duo'
 }
 
@@ -37,6 +38,7 @@ const MfaLoginOptionsScreen: React.FC = () => {
     [FactorTypeEnum.RECOVERY_CODE]: texts?.authenticatorNamesRecoveryCode ?? 'Recovery Code',
     [FactorTypeEnum.WEBAUTHN_PLATFORM]: texts?.authenticatorNamesWebauthnPlatform ?? 'Platform Authenticator',
     [FactorTypeEnum.WEBAUTHN_ROAMING]: texts?.authenticatorNamesWebauthnRoaming ?? 'Security Key',
+    [FactorTypeEnum.PASSKEY]: texts?.authenticatorNamesPasskey ?? 'Passkey',
     [FactorTypeEnum.DUO]: texts?.authenticatorNamesDuo ?? 'Notification via DUO app'
   };
 
@@ -111,4 +113,12 @@ await mfaLoginOptions.enroll({
 await mfaLoginOptions.enroll({
   action: 'otp'
 });
+
+// Continue with a passkey (only offered when the tenant has the passkey MFA factor enabled and the user has a passkey)
+await mfaLoginOptions.enroll({
+  action: 'passkey'
+});
 ```
+
+The factors the user can pick from are listed in `mfaLoginOptions.user.enrolledFactors` (for example `['passkey', 'otp']`), and every entry is a valid `action`.
+Auth0 renders the passkey challenge (`mfa-passkey-challenge`) next.

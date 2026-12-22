@@ -71,9 +71,13 @@ export type { MfaWebAuthnRoamingChallengeMembers } from '../screens/mfa-webauthn
 export type { MfaWebAuthnPlatformChallengeMembers } from '../screens/mfa-webauthn-platform-challenge';
 export type { MfaWebAuthnEnrollmentSuccessMembers } from '../screens/mfa-webauthn-enrollment-success';
 export type { MfaWebAuthnChangeKeyNicknameMembers } from '../screens/mfa-webauthn-change-key-nickname';
+export type { MfaPasskeyChallengeMembers } from '../screens/mfa-passkey-challenge';
+export type { MfaPasskeyErrorMembers } from '../screens/mfa-passkey-error';
+export type { MfaPasskeyNotAvailableErrorMembers } from '../screens/mfa-passkey-not-available-error';
 export type { ConsentMembers } from '../screens/consent';
 export type { ResetPasswordMfaWebAuthnPlatformChallengeMembers } from '../screens/reset-password-mfa-webauthn-platform-challenge';
 export type { ResetPasswordMfaWebAuthnRoamingChallengeMembers } from '../screens/reset-password-mfa-webauthn-roaming-challenge';
+export type { ResetPasswordMfaPasskeyChallengeMembers } from '../screens/reset-password-mfa-passkey-challenge';
 export type { BruteForceProtectionUnblockMembers } from '../screens/brute-force-protection-unblock';
 export type { BruteForceProtectionUnblockFailureMembers, ScreenMembersOnBruteForceProtectionUnblockFailure } from '../screens/brute-force-protection-unblock-failure';
 export type { BruteForceProtectionUnblockSuccessMembers, ScreenMembersOnBruteForceProtectionUnblockSuccess } from '../screens/brute-force-protection-unblock-success';

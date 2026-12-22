@@ -74,9 +74,13 @@ export { useMfaWebAuthnRoamingChallenge } from './screens/mfa-webauthn-roaming-c
 export { useMfaWebAuthnPlatformChallenge } from './screens/mfa-webauthn-platform-challenge';
 export { useMfaWebAuthnEnrollmentSuccess } from './screens/mfa-webauthn-enrollment-success';
 export { useMfaWebAuthnChangeKeyNickname } from './screens/mfa-webauthn-change-key-nickname';
+export { useMfaPasskeyChallenge } from './screens/mfa-passkey-challenge';
+export { useMfaPasskeyError } from './screens/mfa-passkey-error';
+export { useMfaPasskeyNotAvailableError } from './screens/mfa-passkey-not-available-error';
 export { useConsent } from './screens/consent';
 export { useResetPasswordMfaWebAuthnPlatformChallenge } from './screens/reset-password-mfa-webauthn-platform-challenge';
 export { useResetPasswordMfaWebAuthnRoamingChallenge } from './screens/reset-password-mfa-webauthn-roaming-challenge';
+export { useResetPasswordMfaPasskeyChallenge } from './screens/reset-password-mfa-passkey-challenge';
 export { useBruteForceProtectionUnblock } from './screens/brute-force-protection-unblock';
 export { useBruteForceProtectionUnblockFailure } from './screens/brute-force-protection-unblock-failure';
 export { useBruteForceProtectionUnblockSuccess } from './screens/brute-force-protection-unblock-success';

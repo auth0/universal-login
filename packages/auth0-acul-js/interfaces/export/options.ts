@@ -74,6 +74,21 @@ export type {
   ShowErrorOptions as ResetPasswordMfaWebAuthnRoamingChallengeShowErrorOptions,
   TryAnotherMethodOptions as ResetPasswordMfaWebAuthnRoamingChallengeTryAnotherMethodOptions
 } from '../screens/reset-password-mfa-webauthn-roaming-challenge';
+export type {
+  ContinueWithPasskeyOptions as MfaPasskeyChallengeContinueOptions,
+  ReportBrowserErrorOptions as MfaPasskeyChallengeReportErrorOptions,
+  TryAnotherMethodOptions as MfaPasskeyChallengeTryAnotherMethodOptions,
+} from '../screens/mfa-passkey-challenge';
+export type {
+  ContinueWithPasskeyOptions as ResetPasswordMfaPasskeyChallengeContinueOptions,
+  ReportBrowserErrorOptions as ResetPasswordMfaPasskeyChallengeReportErrorOptions,
+  TryAnotherMethodOptions as ResetPasswordMfaPasskeyChallengeTryAnotherMethodOptions,
+} from '../screens/reset-password-mfa-passkey-challenge';
+export type {
+  TryAgainOptions as MfaPasskeyErrorTryAgainOptions,
+  TryAnotherMethodOptions as MfaPasskeyErrorTryAnotherMethodOptions,
+} from '../screens/mfa-passkey-error';
+export type { TryAnotherMethodOptions as MfaPasskeyNotAvailableErrorTryAnotherMethodOptions } from '../screens/mfa-passkey-not-available-error';
 export type { ContinueOptions as MfaOtpEnrollmentQrContinueOptions } from '../screens/mfa-otp-enrollment-qr';
 export type { ContinueOptions as DeviceCodeActivationContinueOptions } from '../screens/device-code-activation';
 export type { ContinueOptions as MfaPhoneEnrollmentContinueOptions } from '../screens/mfa-phone-enrollment';

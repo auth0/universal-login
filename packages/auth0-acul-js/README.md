@@ -234,6 +234,10 @@ Get up and running quickly with our boilerplate starter template: [Link](https:/
 | 76     |email-otp-challenge                   | email-otp-challenge | [Link](https://auth0.github.io/universal-login/auth0-acul-js/classes/Screens.EmailOTPChallenge.html)   |
 | 77     |confirmation                   | confirmation | [Link](https://auth0.github.io/universal-login/auth0-acul-js/classes/Screens.Confirmation.html)   |
 | 78     |consent                   | pending-consent | [Link](https://auth0.github.io/universal-login/auth0-acul-js/classes/Screens.PendingConsent.html)   |
+| 79     |mfa-passkey               | mfa-passkey-challenge | [Link](https://auth0.github.io/universal-login/auth0-acul-js/classes/Screens.MfaPasskeyChallenge.html)   |
+| 80     |mfa-passkey               | mfa-passkey-error | [Link](https://auth0.github.io/universal-login/auth0-acul-js/classes/Screens.MfaPasskeyError.html)   |
+| 81     |mfa-passkey               | mfa-passkey-not-available-error | [Link](https://auth0.github.io/universal-login/auth0-acul-js/classes/Screens.MfaPasskeyNotAvailableError.html)   |
+| 82     |reset-password            | reset-password-mfa-passkey-challenge | [Link](https://auth0.github.io/universal-login/auth0-acul-js/classes/Screens.ResetPasswordMfaPasskeyChallenge.html)   |
 </details>
 
 

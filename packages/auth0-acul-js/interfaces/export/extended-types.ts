@@ -57,9 +57,11 @@ export type { ScreenMembersOnMfaWebAuthnRoamingChallenge } from '../screens/mfa-
 export type { ScreenMembersOnMfaWebAuthnPlatformChallenge } from '../screens/mfa-webauthn-platform-challenge';
 export type { ScreenMembersOnMfaWebAuthnEnrollmentSuccess } from '../screens/mfa-webauthn-enrollment-success';
 export type { ScreenMembersOnMfaWebAuthnChangeKeyNickname } from '../screens/mfa-webauthn-change-key-nickname';
+export type { ScreenMembersOnMfaPasskeyChallenge } from '../screens/mfa-passkey-challenge';
 export type { ScreenMembersOnConsent } from '../screens/consent';
 export type { ScreenMembersOnResetPasswordMfaWebAuthnPlatformChallenge } from '../screens/reset-password-mfa-webauthn-platform-challenge';
 export type { ScreenMembersOnResetPasswordMfaWebAuthnRoamingChallenge } from '../screens/reset-password-mfa-webauthn-roaming-challenge';
+export type { ScreenMembersOnResetPasswordMfaPasskeyChallenge } from '../screens/reset-password-mfa-passkey-challenge';
 export type { BruteForceProtectionUnblockMembers } from '../screens/brute-force-protection-unblock';
 export type { BruteForceProtectionUnblockFailureMembers } from '../screens/brute-force-protection-unblock-failure';
 export type { BruteForceProtectionUnblockSuccessMembers } from '../screens/brute-force-protection-unblock-success';

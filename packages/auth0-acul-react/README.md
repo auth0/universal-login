@@ -217,6 +217,10 @@ Refer to our [API Reference](#api-reference) for the full list of available type
 | 76     |email-otp-challenge                   | email-otp-challenge | [Link](https://auth0.github.io/universal-login/auth0-acul-react/modules/Screens.email-otp-challenge.html)   |
 | 77     |confirmation                   | confirmation | [Link](https://auth0.github.io/universal-login/auth0-acul-react/modules/Screens.confirmation.html)   |
 | 78     |consent                   | pending-consent | [Link](https://auth0.github.io/universal-login/auth0-acul-react/modules/Screens.pending-consent.html)   |
+| 79     |mfa-passkey               | mfa-passkey-challenge | [Link](https://auth0.github.io/universal-login/auth0-acul-react/modules/Screens.mfa-passkey-challenge.html)   |
+| 80     |mfa-passkey               | mfa-passkey-error | [Link](https://auth0.github.io/universal-login/auth0-acul-react/modules/Screens.mfa-passkey-error.html)   |
+| 81     |mfa-passkey               | mfa-passkey-not-available-error | [Link](https://auth0.github.io/universal-login/auth0-acul-react/modules/Screens.mfa-passkey-not-available-error.html)   |
+| 82     |reset-password            | reset-password-mfa-passkey-challenge | [Link](https://auth0.github.io/universal-login/auth0-acul-react/modules/Screens.reset-password-mfa-passkey-challenge.html)   |
 </details>
 
 ---
