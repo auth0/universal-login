@@ -15,7 +15,7 @@ import React, { useCallback } from 'react';
 import { useMfaLoginOptions, enroll, useScreen, useErrors } from '@auth0/auth0-acul-react/mfa-login-options';
 import { Logo } from '../../components/Logo';
 
-type MfaLoginFactorType = 'push-notification' | 'otp' | 'sms' | 'phone' | 'voice' | 'email' | 'recovery-code' | 'webauthn-roaming' | 'webauthn-platform' | 'duo';
+type MfaLoginFactorType = 'push-notification' | 'otp' | 'sms' | 'phone' | 'voice' | 'email' | 'recovery-code' | 'webauthn-roaming' | 'webauthn-platform' | 'passkey' | 'duo';
 
 const buildFactorDisplayNames = (texts: any): Record<MfaLoginFactorType, string> => ({
   'push-notification': texts?.authenticatorNamesPushNotification ?? 'Push Notification (Auth0 Guardian)',
@@ -27,6 +27,7 @@ const buildFactorDisplayNames = (texts: any): Record<MfaLoginFactorType, string>
   'recovery-code': texts?.authenticatorNamesRecoveryCode ?? 'Recovery Code',
   'webauthn-platform': texts?.authenticatorNamesWebauthnPlatform ?? 'Platform Authenticator',
   'webauthn-roaming': texts?.authenticatorNamesWebauthnRoaming ?? 'Security Key',
+  passkey: texts?.authenticatorNamesPasskey ?? 'Passkey',
   duo: texts?.authenticatorNamesDuo ?? 'Notification via DUO app'
 });
 
