@@ -86,7 +86,7 @@ describe('MfaPasskeyChallenge', () => {
       expect(new MfaPasskeyChallenge().screen.data).toEqual({ showRememberDevice: false });
     });
 
-    it('exposes the factors the user enrolled, which tell whether another method can be offered', () => {
+    it('exposes user.enrolled_factors of the context as user.enrolledFactors', () => {
       expect(new MfaPasskeyChallenge().user.enrolledFactors).toEqual(['passkey', 'otp']);
       loadContext(passkey2faContexts.challengeWithRpId);
       expect(new MfaPasskeyChallenge().user.enrolledFactors).toEqual(['passkey']);

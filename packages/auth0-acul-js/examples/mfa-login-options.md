@@ -6,7 +6,7 @@ This screen allows users to select which MFA factor they want to use for login f
 
 ```tsx
 import React, { useCallback } from 'react';
-import MfaBeginEnrollOptions, { type LoginFactorType } from '@auth0/auth0-acul-js/mfa-login-options';
+import MfaBeginEnrollOptions, { type MfaLoginFactorType } from '@auth0/auth0-acul-js/mfa-login-options';
 
 /** Enum for Factor Types */
 enum FactorTypeEnum {
@@ -46,7 +46,7 @@ const MfaLoginOptionsScreen: React.FC = () => {
   const handleFactorSelection = useCallback(async (factor: FactorTypeEnum) => {
     try {
       await mfaBeginEnrollOptions.enroll({
-        action: factor as LoginFactorType
+        action: factor as MfaLoginFactorType
       });
     } catch (error) {
       console.error(`Error enrolling factor [${factor}]:`, error);
@@ -120,5 +120,4 @@ await mfaLoginOptions.enroll({
 });
 ```
 
-The factors the user can pick from are listed in `mfaLoginOptions.user.enrolledFactors` (for example `['passkey', 'otp']`), and every entry is a valid `action`.
-Auth0 renders the passkey challenge (`mfa-passkey-challenge`) next.
+When the user picks `passkey`, Auth0 renders the passkey challenge (`mfa-passkey-challenge`) next.

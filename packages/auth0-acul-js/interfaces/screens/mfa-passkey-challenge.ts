@@ -139,8 +139,6 @@ export interface MfaPasskeyChallengeMembers extends BaseMembers {
   /**
    * Lets the user opt out of the passkey challenge and pick a different MFA method, by submitting
    * `action: "pick-authenticator"`. Auth0 then renders the MFA factor selection screen (`mfa-login-options`).
-   * Auth0's standard page only offers this when the user has more than one enrolled factor type, which you can
-   * check with `sdk.user.enrolledFactors`.
    *
    * @param {TryAnotherMethodOptions} [options] - Optional custom parameters for the request.
    * @returns {Promise<void>} A promise that resolves once the action is submitted.

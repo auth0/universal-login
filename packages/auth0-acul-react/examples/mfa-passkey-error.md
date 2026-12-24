@@ -14,7 +14,6 @@ Create a component file (e.g., `MfaPasskeyError.tsx`) and add the following code
 import React, { useState } from 'react';
 import {
   useScreen,
-  useUser,
   useClient,
   useErrors,
   tryAgain,
@@ -23,15 +22,11 @@ import {
 
 const MfaPasskeyErrorScreen: React.FC = () => {
   const screen = useScreen();
-  const user = useUser();
   const client = useClient();
   const { hasError, errors } = useErrors();
 
   const texts = screen.texts ?? {};
   const [isLoading, setIsLoading] = useState(false);
-
-  // Auth0's standard page offers "Try another method" only when the user has more than one type of factor.
-  const canTryAnotherMethod = (user.enrolledFactors?.length ?? 0) > 1;
 
   const handleTryAgain = async () => {
     setIsLoading(true);
@@ -76,9 +71,7 @@ const MfaPasskeyErrorScreen: React.FC = () => {
           {texts.errorTitle ?? "We couldn't verify your passkey"}
         </h1>
         <p className="mt-2 text-sm text-center text-gray-600">
-          {canTryAnotherMethod
-            ? (texts.description ?? 'Try again, or use another method.')
-            : (texts.descriptionNoOtherMethod ?? 'Try again.')}
+          {texts.description ?? 'Try again, or use another method.'}
         </p>
 
         {/* Errors */}
@@ -101,16 +94,14 @@ const MfaPasskeyErrorScreen: React.FC = () => {
             {texts.tryAgainLinkText ?? 'Try again'}
           </button>
 
-          {canTryAnotherMethod && (
-            <button
-              type="button"
-              onClick={handleTryAnotherMethod}
-              disabled={isLoading}
-              className="w-full py-2 px-4 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              {texts.pickAuthenticatorText ?? 'Try another method'}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleTryAnotherMethod}
+            disabled={isLoading}
+            className="w-full py-2 px-4 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            {texts.pickAuthenticatorText ?? 'Try another method'}
+          </button>
         </div>
       </div>
     </div>
@@ -122,10 +113,9 @@ export default MfaPasskeyErrorScreen;
 
 ### 2. How It Works
 
-1.  **Imports**: We import the context hooks (`useScreen`, `useUser`, `useClient`, `useErrors`) and the screen actions (`tryAgain`, `tryAnotherMethod`) from the dedicated `@auth0/auth0-acul-react/mfa-passkey-error` entry point. Importing it registers the screen, so no setup call is needed.
+1.  **Imports**: We import the context hooks (`useScreen`, `useClient`, `useErrors`) and the screen actions (`tryAgain`, `tryAnotherMethod`) from the dedicated `@auth0/auth0-acul-react/mfa-passkey-error` entry point. Importing it registers the screen, so no setup call is needed.
 2.  **Hooks**:
     *   `useScreen()`: `screen.texts` holds the localized texts. The screen has no data of its own, so there is nothing to read from `screen.data`.
-    *   `useUser()`: `user.enrolledFactors` lists the factor types the user enrolled. The example offers "Try another method" only when there is more than one, like Auth0's standard page.
     *   `useClient()`: provides the name and logo of the application.
     *   `useErrors()`: returns the errors Auth0 sent for this screen, plus the errors the SDK raised while submitting.
 3.  **Try again**: `tryAgain()` asks Auth0 for a new passkey challenge. Auth0 renders the passkey challenge screen again, where the user can use the passkey once more. The screen posts to its own Auth0 endpoint, which the SDK handles.

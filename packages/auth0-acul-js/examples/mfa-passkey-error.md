@@ -23,21 +23,14 @@ import MfaPasskeyError from '@auth0/auth0-acul-js/mfa-passkey-error';
 
 const MfaPasskeyErrorScreen: React.FC = () => {
   const sdk = useMemo(() => new MfaPasskeyError(), []);
-  const { screen, user } = sdk;
+  const { screen } = sdk;
   const texts = screen.texts ?? {};
-
-  // Auth0's standard page only offers "Try another method" when the user has more than one factor type.
-  const canTryAnotherMethod = (user.enrolledFactors?.length ?? 0) > 1;
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-red-50 p-4">
       <div className="w-full max-w-md bg-white rounded-lg shadow-xl p-8 space-y-6 text-center">
         <h1 className="text-2xl font-bold text-gray-800">{texts.errorTitle ?? "We couldn't verify your passkey"}</h1>
-        <p className="text-gray-600">
-          {canTryAnotherMethod
-            ? (texts.description ?? 'Try again, or use another method.')
-            : (texts.descriptionNoOtherMethod ?? 'Try again.')}
-        </p>
+        <p className="text-gray-600">{texts.description ?? 'Try again, or use another method.'}</p>
 
         <button
           type="button"
@@ -47,11 +40,9 @@ const MfaPasskeyErrorScreen: React.FC = () => {
           {texts.tryAgainLinkText ?? 'Try again'}
         </button>
 
-        {canTryAnotherMethod && (
-          <button type="button" onClick={() => void sdk.tryAnotherMethod()} className="text-sm text-blue-600 hover:underline">
-            {texts.pickAuthenticatorText ?? 'Try another method'}
-          </button>
-        )}
+        <button type="button" onClick={() => void sdk.tryAnotherMethod()} className="text-sm text-blue-600 hover:underline">
+          {texts.pickAuthenticatorText ?? 'Try another method'}
+        </button>
       </div>
     </div>
   );

@@ -14,7 +14,6 @@ Create a component file (e.g., `ResetPasswordMfaPasskeyChallenge.tsx`) and add t
 import React, { useState } from 'react';
 import {
   useScreen,
-  useUser,
   useClient,
   useErrors,
   continueWithPasskey,
@@ -24,16 +23,12 @@ import {
 
 const ResetPasswordMfaPasskeyChallengeScreen: React.FC = () => {
   const screen = useScreen();
-  const user = useUser();
   const client = useClient();
   const { hasError, errors } = useErrors();
 
   const texts = screen.texts ?? {};
   const [rememberDevice, setRememberDevice] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Auth0's standard page offers "Try another method" only when the user has more than one type of factor.
-  const canTryAnotherMethod = (user.enrolledFactors?.length ?? 0) > 1;
 
   const handleContinue = async () => {
     setIsLoading(true);
@@ -117,15 +112,13 @@ const ResetPasswordMfaPasskeyChallengeScreen: React.FC = () => {
               : (texts.continueButtonText ?? 'Continue with a passkey')}
           </button>
 
-          {canTryAnotherMethod && (
-            <button
-              type="button"
-              onClick={handleTryAnotherMethod}
-              className="w-full py-2 px-4 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              {texts.pickAuthenticatorText ?? 'Try another method'}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleTryAnotherMethod}
+            className="w-full py-2 px-4 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            {texts.pickAuthenticatorText ?? 'Try another method'}
+          </button>
         </div>
       </div>
     </div>
@@ -137,10 +130,9 @@ export default ResetPasswordMfaPasskeyChallengeScreen;
 
 ### 2. How It Works
 
-1.  **Imports**: We import the context hooks (`useScreen`, `useUser`, `useClient`, `useErrors`) and the screen actions (`continueWithPasskey`, `reportBrowserError`, `tryAnotherMethod`) from the dedicated `@auth0/auth0-acul-react/reset-password-mfa-passkey-challenge` entry point. Importing it registers the screen, so no setup call is needed.
+1.  **Imports**: We import the context hooks (`useScreen`, `useClient`, `useErrors`) and the screen actions (`continueWithPasskey`, `reportBrowserError`, `tryAnotherMethod`) from the dedicated `@auth0/auth0-acul-react/reset-password-mfa-passkey-challenge` entry point. Importing it registers the screen, so no setup call is needed.
 2.  **Hooks**:
     *   `useScreen()`: `screen.publicKey` holds the WebAuthn challenge that `continueWithPasskey()` uses, `screen.data?.showRememberDevice` says whether to offer the "Remember this device" checkbox, and `screen.texts` holds the localized texts.
-    *   `useUser()`: `user.enrolledFactors` lists the factor types the user enrolled. The example offers "Try another method" only when there is more than one, like Auth0's standard page.
     *   `useClient()`: provides the name and logo of the application.
     *   `useErrors()`: returns the errors Auth0 sent for this screen, plus the errors the SDK raised while submitting. Render it instead of `transaction.errors`: it already includes them.
 3.  **Starting the prompt**: `continueWithPasskey()` runs from a click handler, because some browsers require a user gesture before they show a passkey prompt. It asks the browser for a passkey assertion with the challenge in `screen.publicKey` and submits the result to Auth0. A successful verification redirects the page, so the loading state is not reset.

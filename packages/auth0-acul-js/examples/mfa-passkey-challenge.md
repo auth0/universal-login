@@ -30,13 +30,10 @@ import MfaPasskeyChallenge, {
 
 const MfaPasskeyChallengeScreen: React.FC = () => {
   const sdk = useMemo(() => new MfaPasskeyChallenge(), []);
-  const { screen, transaction, user } = sdk;
+  const { screen, transaction } = sdk;
   const texts = screen.texts ?? {};
   const [rememberDevice, setRememberDevice] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Auth0's standard page only offers "Try another method" when the user has more than one factor type.
-  const canTryAnotherMethod = (user.enrolledFactors?.length ?? 0) > 1;
 
   const handleContinue = useCallback(async () => {
     setIsLoading(true);
@@ -48,11 +45,12 @@ const MfaPasskeyChallengeScreen: React.FC = () => {
       await sdk.continueWithPasskey(options);
       // Success redirects the page. Do not clear the loading state here: the page is about to navigate away.
     } catch (error) {
-      setIsLoading(false);
       if (error instanceof DOMException) {
         // The user cancelled, the prompt timed out, ... Let Auth0 render its error screen.
+        // The page navigates away once the report is submitted, so keep the loading state.
         await sdk.reportBrowserError({ error: { name: error.name, message: error.message } });
       } else {
+        setIsLoading(false);
         console.error('Passkey verification failed:', error);
       }
     }
@@ -89,11 +87,9 @@ const MfaPasskeyChallengeScreen: React.FC = () => {
           {isLoading ? (texts.awaitingConfirmation ?? 'Waiting for your passkey…') : (texts.continueButtonText ?? 'Continue with a passkey')}
         </button>
 
-        {canTryAnotherMethod && (
-          <button type="button" onClick={handleTryAnotherMethod} className="text-sm text-blue-600 hover:underline">
-            {texts.pickAuthenticatorText ?? 'Try another method'}
-          </button>
-        )}
+        <button type="button" onClick={handleTryAnotherMethod} className="text-sm text-blue-600 hover:underline">
+          {texts.pickAuthenticatorText ?? 'Try another method'}
+        </button>
       </div>
     </div>
   );

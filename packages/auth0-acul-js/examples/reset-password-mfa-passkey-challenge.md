@@ -25,23 +25,21 @@ import ResetPasswordMfaPasskeyChallenge from '@auth0/auth0-acul-js/reset-passwor
 
 const ResetPasswordMfaPasskeyChallengeScreen: React.FC = () => {
   const sdk = useMemo(() => new ResetPasswordMfaPasskeyChallenge(), []);
-  const { screen, transaction, user } = sdk;
+  const { screen, transaction } = sdk;
   const texts = screen.texts ?? {};
   const [rememberDevice, setRememberDevice] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Auth0's standard page only offers "Try another method" when the user has more than one factor type.
-  const canTryAnotherMethod = (user.enrolledFactors?.length ?? 0) > 1;
 
   const handleContinue = useCallback(async () => {
     setIsLoading(true);
     try {
       await sdk.continueWithPasskey(screen.data?.showRememberDevice ? { rememberDevice } : undefined);
     } catch (error) {
-      setIsLoading(false);
       if (error instanceof DOMException) {
+        // The page navigates away once the report is submitted, so keep the loading state.
         await sdk.reportBrowserError({ error: { name: error.name, message: error.message } });
       } else {
+        setIsLoading(false);
         console.error('Passkey verification failed:', error);
       }
     }
@@ -70,14 +68,12 @@ const ResetPasswordMfaPasskeyChallengeScreen: React.FC = () => {
           disabled={isLoading || !screen.publicKey}
           className="w-full py-3 px-4 rounded-md bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50"
         >
-          {texts.continueButtonText ?? 'Continue with a passkey'}
+          {isLoading ? (texts.awaitingConfirmation ?? 'Waiting for your passkey…') : (texts.continueButtonText ?? 'Continue with a passkey')}
         </button>
 
-        {canTryAnotherMethod && (
-          <button type="button" onClick={() => void sdk.tryAnotherMethod()} className="text-sm text-blue-600 hover:underline">
-            {texts.pickAuthenticatorText ?? 'Try another method'}
-          </button>
-        )}
+        <button type="button" onClick={() => void sdk.tryAnotherMethod()} className="text-sm text-blue-600 hover:underline">
+          {texts.pickAuthenticatorText ?? 'Try another method'}
+        </button>
       </div>
     </div>
   );

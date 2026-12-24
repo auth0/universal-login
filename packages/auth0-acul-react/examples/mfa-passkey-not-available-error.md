@@ -14,7 +14,6 @@ Create a component file (e.g., `MfaPasskeyNotAvailableError.tsx`) and add the fo
 import React, { useState } from 'react';
 import {
   useScreen,
-  useUser,
   useClient,
   useErrors,
   tryAnotherMethod,
@@ -22,15 +21,11 @@ import {
 
 const MfaPasskeyNotAvailableErrorScreen: React.FC = () => {
   const screen = useScreen();
-  const user = useUser();
   const client = useClient();
   const { hasError, errors } = useErrors();
 
   const texts = screen.texts ?? {};
   const [isLoading, setIsLoading] = useState(false);
-
-  // Auth0's standard page offers "Try another method" only when the user has more than one type of factor.
-  const canTryAnotherMethod = (user.enrolledFactors?.length ?? 0) > 1;
 
   const handleTryAnotherMethod = async () => {
     setIsLoading(true);
@@ -77,18 +72,16 @@ const MfaPasskeyNotAvailableErrorScreen: React.FC = () => {
         )}
 
         {/* Button */}
-        {canTryAnotherMethod && (
-          <div className="mt-6">
-            <button
-              type="button"
-              onClick={handleTryAnotherMethod}
-              disabled={isLoading}
-              className="w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              {texts.pickAuthenticatorText ?? 'Try another method'}
-            </button>
-          </div>
-        )}
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={handleTryAnotherMethod}
+            disabled={isLoading}
+            className="w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          >
+            {texts.pickAuthenticatorText ?? 'Try another method'}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -99,10 +92,9 @@ export default MfaPasskeyNotAvailableErrorScreen;
 
 ### 2. How It Works
 
-1.  **Imports**: We import the context hooks (`useScreen`, `useUser`, `useClient`, `useErrors`) and the screen action (`tryAnotherMethod`) from the dedicated `@auth0/auth0-acul-react/mfa-passkey-not-available-error` entry point. Importing it registers the screen, so no setup call is needed.
+1.  **Imports**: We import the context hooks (`useScreen`, `useClient`, `useErrors`) and the screen action (`tryAnotherMethod`) from the dedicated `@auth0/auth0-acul-react/mfa-passkey-not-available-error` entry point. Importing it registers the screen, so no setup call is needed.
 2.  **Hooks**:
     *   `useScreen()`: `screen.texts` holds the localized texts. The screen has no data of its own.
-    *   `useUser()`: `user.enrolledFactors` lists the factor types the user enrolled. The example offers "Try another method" only when there is more than one, like Auth0's standard page.
     *   `useClient()`: provides the name and logo of the application.
     *   `useErrors()`: returns the errors Auth0 sent for this screen, plus the errors the SDK raised while submitting.
 3.  **Try another method**: `tryAnotherMethod()` lets the user pick a different MFA method. Auth0 renders `mfa-login-options`. The action submits a form and the page navigates away on success, so the button stays disabled until the navigation happens, and is enabled again only if the submission fails.
