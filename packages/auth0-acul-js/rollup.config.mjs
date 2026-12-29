@@ -4,6 +4,7 @@ import replace from '@rollup/plugin-replace';
 import json from '@rollup/plugin-json';
 import fs from 'fs';
 import path from 'path';
+import { dtsExtensions } from '../../scripts/dts-extensions.cjs';
 
 const pkg = JSON.parse(fs.readFileSync(path.resolve('./package.json'), 'utf-8'));
 
@@ -28,6 +29,8 @@ export default {
     typescript({
       tsconfig: './tsconfig.json',
     }),
+    // Rewrites the declarations typescript() emits, so it has to come after it.
+    dtsExtensions(),
     replace({
       preventAssignment: true,
       __SDK_NAME__: JSON.stringify(pkg.name),
