@@ -173,6 +173,18 @@ describe('ResetPasswordMfaPasskeyChallenge', () => {
       });
     });
 
+    it('sends extra top-level options along, like the WebAuthn challenge screens, but never lets them replace action or response', async () => {
+      const options = { error: errorDetails, custom_param: 'custom-value', action: 'hijacked', response: 'hijacked' };
+
+      await new ResetPasswordMfaPasskeyChallenge().reportBrowserError(options);
+
+      expect(mockFormHandler.submitData).toHaveBeenCalledWith({
+        custom_param: 'custom-value',
+        action: `${FormActions.SHOW_ERROR_ACTION_PREFIX}${JSON.stringify(errorDetails)}`,
+        response: '',
+      });
+    });
+
     it('rejects an error without name and message', async () => {
       await expect(
         new ResetPasswordMfaPasskeyChallenge().reportBrowserError({ error: { name: 'NotAllowedError' } } as unknown as {

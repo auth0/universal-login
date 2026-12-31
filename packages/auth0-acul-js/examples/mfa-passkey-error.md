@@ -10,7 +10,7 @@ Auth0 shows this screen when the passkey challenge did not succeed: the browser 
 no error type in `sdk.screen.data`.
 
 The SDK provides:
-- `tryAgain()`: starts a new passkey challenge. Auth0 renders `mfa-passkey-challenge` again, with a new challenge.
+- `tryAgain()`: starts a new passkey challenge. Auth0 renders `mfa-passkey-challenge` again (`reset-password-mfa-passkey-challenge` during a password reset), with a new challenge.
 - `tryAnotherMethod()`: lets the user pick another MFA method.
 
 This screen has its own Auth0 endpoint (`/u/mfa-passkey-error-challenge`), different from the passkey challenge endpoint; the SDK handles it.

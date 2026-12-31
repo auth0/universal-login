@@ -96,5 +96,5 @@ export default MfaPasskeyNotAvailableErrorScreen;
 2.  **Hooks**:
     *   `useScreen()`: `screen.texts` holds the localized texts. The screen has no data of its own.
     *   `useClient()`: provides the name and logo of the application.
-    *   `useErrors()`: returns the errors Auth0 sent for this screen, plus the errors the SDK raised while submitting.
+    *   `useErrors()`: returns the errors Auth0 sent for this screen.
 3.  **Try another method**: `tryAnotherMethod()` lets the user pick a different MFA method. Auth0 renders `mfa-login-options`. The action submits a form and the page navigates away on success, so the button stays disabled until the navigation happens, and is enabled again only if the submission fails.

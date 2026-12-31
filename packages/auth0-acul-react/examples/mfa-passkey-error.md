@@ -117,7 +117,7 @@ export default MfaPasskeyErrorScreen;
 2.  **Hooks**:
     *   `useScreen()`: `screen.texts` holds the localized texts. The screen has no data of its own, so there is nothing to read from `screen.data`.
     *   `useClient()`: provides the name and logo of the application.
-    *   `useErrors()`: returns the errors Auth0 sent for this screen, plus the errors the SDK raised while submitting.
+    *   `useErrors()`: returns the errors Auth0 sent for this screen.
 3.  **Try again**: `tryAgain()` asks Auth0 for a new passkey challenge. Auth0 renders the passkey challenge screen again, where the user can use the passkey once more. The screen posts to its own Auth0 endpoint, which the SDK handles.
 4.  **Try another method**: `tryAnotherMethod()` lets the user pick a different MFA method. Auth0 renders `mfa-login-options`.
 5.  **Loading state**: both actions submit a form and the page navigates away on success, so the buttons stay disabled until the navigation happens, and are enabled again only if the submission fails.

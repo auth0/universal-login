@@ -232,6 +232,18 @@ describe('MfaPasskeyChallenge', () => {
       });
     });
 
+    it('sends extra top-level options along, like the WebAuthn challenge screens, but never lets them replace action or response', async () => {
+      const options = { error: errorDetails, custom_param: 'custom-value', action: 'hijacked', response: 'hijacked' };
+
+      await new MfaPasskeyChallenge().reportBrowserError(options);
+
+      expect(mockFormHandler.submitData).toHaveBeenCalledWith({
+        custom_param: 'custom-value',
+        action: `${FormActions.SHOW_ERROR_ACTION_PREFIX}${JSON.stringify(errorDetails)}`,
+        response: '',
+      });
+    });
+
     it.each([
       ['no options', undefined],
       ['no error', {}],

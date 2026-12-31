@@ -129,7 +129,9 @@ export default class ResetPasswordMfaPasskeyChallenge
    * ```
    */
   async reportBrowserError(options: ReportBrowserErrorOptions): Promise<void> {
-    const error = options?.error;
+    // Like the other WebAuthn challenge screens, any extra top-level option is sent along with the report.
+    const { error, ...customPayload }: Partial<ReportBrowserErrorOptions> =
+      options || {};
     if (!error || typeof error.name !== 'string' || typeof error.message !== 'string') {
       throw new Error('The `error` property in options, with `name` and `message` strings, is required.');
     }
@@ -145,6 +147,7 @@ export default class ResetPasswordMfaPasskeyChallenge
     const errorDetails: WebAuthnErrorDetails = { ...error, name: error.name, message: error.message };
 
     await new FormHandler(formOptions).submitData<CustomOptions>({
+      ...customPayload,
       action: `${FormActions.SHOW_ERROR_ACTION_PREFIX}${JSON.stringify(errorDetails)}`,
       response: '',
     });

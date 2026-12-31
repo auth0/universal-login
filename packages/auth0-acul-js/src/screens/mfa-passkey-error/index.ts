@@ -44,7 +44,7 @@ export default class MfaPasskeyError extends BaseContext implements MfaPasskeyEr
 
   /**
    * Starts a new passkey challenge, by submitting `action: "tryagain"`. Auth0 generates a new challenge and
-   * renders `mfa-passkey-challenge` again.
+   * renders `mfa-passkey-challenge` again (`reset-password-mfa-passkey-challenge` during a password reset).
    *
    * @param {TryAgainOptions} [options] - Optional custom parameters for the request.
    * @returns {Promise<void>} A promise that resolves once the action is submitted.

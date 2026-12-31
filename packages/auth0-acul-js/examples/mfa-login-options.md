@@ -120,4 +120,4 @@ await mfaLoginOptions.enroll({
 });
 ```
 
-When the user picks `passkey`, Auth0 renders the passkey challenge (`mfa-passkey-challenge`) next.
+When the user picks `passkey`, Auth0 renders the passkey challenge (`mfa-passkey-challenge`, or `reset-password-mfa-passkey-challenge` during a password reset) next.

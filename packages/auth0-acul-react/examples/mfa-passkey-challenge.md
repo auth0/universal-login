@@ -134,7 +134,7 @@ export default MfaPasskeyChallengeScreen;
 2.  **Hooks**:
     *   `useScreen()`: `screen.publicKey` holds the WebAuthn challenge that `continueWithPasskey()` uses, `screen.data?.showRememberDevice` says whether to offer the "Remember this device" checkbox, and `screen.texts` holds the localized texts.
     *   `useClient()`: provides the name and logo of the application.
-    *   `useErrors()`: returns the errors Auth0 sent for this screen, plus the errors the SDK raised while submitting. Render it instead of `transaction.errors`: it already includes them.
+    *   `useErrors()`: returns the errors Auth0 sent for this screen. Render it instead of `transaction.errors`: it already includes them.
 3.  **Starting the prompt**: `continueWithPasskey()` runs from a click handler, because some browsers require a user gesture before they show a passkey prompt. It asks the browser for a passkey assertion with the challenge in `screen.publicKey` and submits the result to Auth0. A successful verification redirects the page, so the loading state is not reset.
 4.  **Remember this device**: `rememberDevice` is only sent when `screen.data.showRememberDevice` is `true`.
 5.  **Browser failures**: if the browser API fails (the user cancels the prompt, it times out, ...), `continueWithPasskey()` rejects with a `DOMException` and nothing is submitted. The handler passes the `name` and `message` of the error to `reportBrowserError()`, so Auth0 renders the `mfa-passkey-error` screen, where the user can try again or pick another method. The React SDK writes an `Unhandled error` line to the console before it rethrows a `DOMException`: that is expected.
