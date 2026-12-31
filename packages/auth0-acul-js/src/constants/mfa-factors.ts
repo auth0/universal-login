@@ -26,6 +26,9 @@ export const MfaLoginFactorEnum = {
   WEBAUTHN_ROAMING: 'webauthn-roaming' as const,
   WEBAUTHN_PLATFORM: 'webauthn-platform' as const,
 
+  // Passkey as a second factor (offered only when the tenant has the passkey MFA factor enabled)
+  PASSKEY: 'passkey' as const,
+
   // Third-party factors
   DUO: 'duo' as const,
 } as const;
@@ -43,6 +46,7 @@ export type MfaLoginFactorType =
   | 'recovery-code'
   | 'webauthn-roaming'
   | 'webauthn-platform'
+  | 'passkey'
   | 'duo';
 
 /**
